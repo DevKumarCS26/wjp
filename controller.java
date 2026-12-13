@@ -1,5 +1,3 @@
-CONTROLLER
-
 package com.example.studentmanagement.Controller;
 
 import java.util.List;
@@ -35,16 +33,23 @@ public class Controller {
 	}
 	
 	@GetMapping("/Get/category/{category}")
-	public List<Book> findAvailableBooksByCategory(@PathVariable Category category){
-		return serve.getAllByStatusAndCategory(category);
+	public ResponseEntity<List<Book>> findAvailableBooksByCategory(@PathVariable Category category){
+		List<Book> result = serve.getAllByStatusAndCategory(category);
+		
+		if (result.isEmpty()) return ResponseEntity.status(404).body(null);
+		
+		return ResponseEntity.status(200).body(result);
+		
 	}
 	
+	
 	@PostMapping("/Post")
-	public String addNewBook(@RequestBody Book book) {
-		serve.addNewBook(book, book.getPublisher().getId());
+	public ResponseEntity<String> addNewBook(@RequestBody Book book) {
+		String result = serve.addNewBook(book, book.getPublisher().getId());
 		
-		return "Book " + book.getTitle() + " Added!";
+		return ResponseEntity.status(201).body(result);
 	}
+	
 	
 	@DeleteMapping("/Delete/{publisher_id}")
 	public String deleteByPublisherId(@PathVariable long publisher_id) {
