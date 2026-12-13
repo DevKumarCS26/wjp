@@ -1,0 +1,9 @@
+PROPERTIES
+
+spring.application.name=StudManSysSelf
+
+spring.datasource.url=jdbc:mysql://localhost:3306/hmar
+spring.datasource.username=root
+spring.datasource.password=Incorrect1!
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.show-sql=true
