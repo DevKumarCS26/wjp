@@ -1,71 +1,71 @@
-SERVICE
+package com.sms.service;
 
-package com.example.studentmanagement.Service;
-
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Scanner;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+import com.sms.entities.Student;
+import com.sms.enums.Course;
+import com.sms.exceptions.CustomException;
+import com.sms.validation.Validator;
 
-import com.example.studentmanagement.Entities.Book;
-import com.example.studentmanagement.Entities.Category;
-import com.example.studentmanagement.Entities.Publisher;
-import com.example.studentmanagement.Entities.Status;
-import com.example.studentmanagement.Repository.BookRepo;
-import com.example.studentmanagement.Repository.PublisherRepo;
-
-import jakarta.transaction.Transactional;
-
-@Service
-public class BookService {
+public class StudentService {
+	private HashMap<Integer, Student> map = new HashMap<>();
+	private Validator v = new Validator(map);
+	Scanner sc = new Scanner(System.in);
 	
-	@Autowired
-	BookRepo b_repo;
-	
-	@Autowired
-	PublisherRepo p_repo;
-	
-	
-	public List<Publisher> getAllPublishersByCountry(String country){
-		return p_repo.findByCountry(country);
+	public void addNewStudent(Student s) throws CustomException{
+		v.validateEmail(s.getEmail());
+		v.validateMarks(s);
+		v.validateRollNum(s);
+		v.validateSeatCap(s);
+		
+		map.put(s.getRollNumber(), s);
 	}
 	
-	public String addNewBook(Book book, long publisher_id) {
+	public void cancelAdmission(int rollNum) throws CustomException{
+		v.findStudent(rollNum);
 		
-		Publisher publisher = p_repo.findById(publisher_id).orElseThrow();
-		
-		book.setPublisher(publisher);
-		
-		b_repo.save(book);
-		return book.getTitle() + " Added to the database!";
+		map.remove(rollNum);
 	}
 	
-	public List<Book> getAllByStatusAndCategory(Category category){
-		return b_repo.findByStatusAndCategory(Status.AVAILABLE, category);
+	public void listAllStudents() {
+		map.values().stream().forEach(System.out::println);;
 	}
 	
-	@Transactional
-	public String deleteByStatusAndPublisher(long publisher_id) {
-		
-		Publisher publisher = p_repo.findById(publisher_id).orElseThrow();
-		
-		b_repo.deleteByStatusAndPublisher(Status.OUT_OF_STOCK, publisher);
-		return "Data deleted";
+	public void listStudentByCourse(Course c) {
+		List<Student> s = map.values().stream().filter(st -> st.getCourse() == c).toList();
+		System.out.println(s);
 	}
 	
-	@Transactional
-	public String updateByPublisherAndBookTitle(int price, long publisher_id, String title) {
-		
-		Book book = b_repo.findByPublisher_IdAndTitle(publisher_id, title);
-		
-		if(book == null) return null;
-		
-		book.setPrice(price);
-		return "Price for book " + title + " Updated to " + price + "Rs.";
+	public void searchStudent(int id) throws CustomException{
+		v.findStudent(id);
+		System.out.println(map.get(id));
 	}
 	
+	public void updateMarks(int id) throws CustomException{
+		System.out.print("Enter updated marks: ");
+		map.get(id).setMarks(sc.nextInt());
+	}
 	
-
+	public void deleteStudentByCourse(Course c) {
+		map.values().removeIf(st -> st.getCourse() == c);
+	}
+	
+	public void listStudentsSortedByRoll() {
+		map.values()
+		.stream()
+		.sorted(Comparator.comparingInt(st -> st.getRollNumber()))
+		.forEach(System.out::println);
+	}
+	
+	public void listStudentsSortedByMarks() {
+		map.values()
+		.stream()
+		.sorted(Comparator
+		.comparingInt(st -> st.getMarks()))
+		.forEach(System.out::println);
+	}
+	
 }
-
-
